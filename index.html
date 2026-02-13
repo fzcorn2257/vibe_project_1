@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Мой первый проект</title>
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 40px; }
+    .result-box {
+      margin-top: 10px;
+      padding: 15px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background: #f7f7f7;
+      min-height: 20px;
+      list-style: none;
+    }
+    .result-box li { margin: 6px 0; }
+    button { margin-left: 5px; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+    .del { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Мой первый проект</h1>
+  <p>Сегодня я продолжаю вайб-кодинг.</p>
+
+  <div class="row">
+  <input id="nameInput" placeholder="Введите текст">
+  <button id="addBtn">Показать</button>
+  <button id="clearBtn">Очистить</button>
+  <button id="copyBtn">Скопировать всё</button>
+</div>
+
+
+  <h3>Результат:</h3>
+<p id="counter">Всего записей: 0</p>
+<ul class="result-box" id="result"></ul>
+
+
+  <script>
+    const input = document.getElementById("nameInput");
+    const list = document.getElementById("result");
+    const addBtn = document.getElementById("addBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyBtn = document.getElementById("copyBtn");
+
+const counter = document.getElementById("counter");
+
+function updateCounter() {
+  const count = list.querySelectorAll("li").length;
+  counter.textContent = "Всего записей: " + count;
+}
+
+    function saveList() {
+      const items = [];
+      list.querySelectorAll("li span").forEach(span => items.push(span.textContent));
+      localStorage.setItem("savedList", JSON.stringify(items));
+    }
+
+    function renderItem(text) {
+      const li = document.createElement("li");
+      li.className = "item";
+
+      const span = document.createElement("span");
+      span.textContent = text;
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.textContent = "Удалить";
+      del.addEventListener("click", () => {
+       li.remove();
+saveList();
+updateCounter();
+
+
+      });
+
+      li.appendChild(span);
+      li.appendChild(del);
+      list.appendChild(li);
+      updateCounter();
+
+    }
+
+    function loadList() {
+      const saved = localStorage.getItem("savedList");
+      if (!saved) return;
+      try {
+        const items = JSON.parse(saved);
+        items.forEach(renderItem);
+      } catch {
+        // если в хранилище мусор — очистим
+        localStorage.removeItem("savedList");
+      }
+    }
+
+    function addItem() {
+      const text = input.value.trim();
+      if (text === "") {
+        input.focus();
+        return;
+      }
+      renderItem(text);
+      input.value = "";
+      input.focus();
+      saveList();
+    }
+
+    function clearAll() {
+      input.value = "";
+      list.innerHTML = "";
+      localStorage.removeItem("savedList");
+      input.focus();
+      updateCounter();
+
+    }
+function copyAll() {
+  const items = [];
+  list.querySelectorAll("li span").forEach(span => items.push(span.textContent));
+  const text = items.join("\n");
+
+  navigator.clipboard.writeText(text);
+  alert("Список скопирован");
+}
+
+copyBtn.addEventListener("click", copyAll);
+
+    // Кнопки
+    addBtn.addEventListener("click", addItem);
+    clearBtn.addEventListener("click", clearAll);
+
+    // Enter
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") addItem();
+    });
+
+    // Загрузка при старте
+    window.addEventListener("load", loadList);
+    updateCounter();
+
+  </script>
+</body>
+</html>
